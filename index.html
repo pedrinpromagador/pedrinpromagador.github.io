@@ -1,246 +1,619 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Robingolart | Safe Verification</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap');
-        
-        :root {
-            --primary: #ff0000; /* Vermelho principal */
-            --bg: #050000;      /* Fundo preto quase puro */
-            --card: #0a0000;    /* Card levemente avermelhado */
-        }
-        
-        body {
-            background: var(--bg);
-            color: #fff;
-            font-family: 'Rajdhani', sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            margin: 0;
-            overflow: hidden;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Natal, Alexa</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap');
 
-        /* Animação de Aura Vermelha no Fundo */
-        .aura {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            width: 100vw;
-            height: 100vh;
-            transform: translate(-50%, -50%);
-            background: radial-gradient(circle, rgba(255, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
-            z-index: -1;
-            animation: pulseAura 4s infinite alternate;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        @keyframes pulseAura {
-            0% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
-            100% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
-        }
+    :root {
+      --bg-top: #090f16;
+      --bg-mid: #131d29;
+      --gold: #e4ba7a;
+      --gold-bright: #f8dfa9;
+      --wine: #8d2a3d;
+      --text: #f5f0e7;
+      --muted: #c2bab0;
+    }
 
-        .container {
-            background: var(--card);
-            border: 1px solid rgba(255, 0, 0, 0.2);
-            border-radius: 20px;
-            padding: 40px;
-            width: 90%;
-            max-width: 380px;
-            text-align: center;
-            position: relative;
-            box-shadow: 0 0 50px rgba(255, 0, 0, 0.1);
-            backdrop-filter: blur(10px);
-        }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 84px 16px 36px;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(228, 186, 122, 0.16), transparent 42%),
+        radial-gradient(circle at 84% 78%, rgba(141, 42, 61, 0.24), transparent 48%),
+        linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 58%, #0a1017 100%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
 
-        h1 {
-            font-size: 32px;
-            letter-spacing: 3px;
-            margin: 0 0 5px 0;
-            color: var(--primary);
-            text-shadow: 0 0 15px rgba(255, 0, 0, 0.7);
-        }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
 
-        p {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 30px;
-            text-transform: uppercase;
-        }
+    /* Luzinhas no topo */
+    .lights-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 10px;
+      z-index: 3;
+      pointer-events: none;
+    }
 
-        /* Botões de Etapa */
-        .btn-step {
-            background: rgba(255, 0, 0, 0.05);
-            color: #fff;
-            border: 1px solid rgba(255, 0, 0, 0.3);
-            padding: 16px;
-            border-radius: 12px;
-            width: 100%;
-            margin-bottom: 15px;
-            cursor: pointer;
-            font-weight: 700;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 16px;
-        }
+    .lights-bar::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.14);
+    }
 
-        .btn-step:hover:not(:disabled) {
-            background: rgba(255, 0, 0, 0.2);
-            border-color: var(--primary);
-            box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
-        }
+    .bulb {
+      position: relative;
+      width: 12px;
+      height: 18px;
+      margin-top: 10px;
+      border-radius: 50% 50% 45% 45%;
+      background: #2b3542;
+      box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.45);
+      transform-origin: top center;
+      transition: background 0.35s ease, box-shadow 0.45s ease;
+    }
 
-        .btn-step.done {
-            border-color: #00ff00;
-            color: #00ff00;
-            background: rgba(0, 255, 0, 0.05);
-        }
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 3px;
+      width: 6px;
+      height: 5px;
+      border-radius: 2px;
+      background: #434d59;
+    }
 
-        .btn-step:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-        }
+    .lights-bar.on .bulb {
+      animation: sway 3.4s ease-in-out infinite;
+    }
 
-        /* Área de Carregamento */
-        .status-area {
-            display: none;
-            margin-top: 20px;
-        }
+    .lights-bar.on .bulb.lit {
+      background: var(--bulb-color, #ffd685);
+      box-shadow:
+        0 0 12px var(--bulb-color, #ffd685),
+        0 0 28px var(--bulb-color, #ffd685);
+    }
 
-        .bar-container {
-            background: rgba(255, 255, 255, 0.05);
-            height: 6px;
-            border-radius: 10px;
-            overflow: hidden;
-            margin: 15px 0;
-        }
+    @keyframes sway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
 
-        .bar-fill {
-            background: var(--primary);
-            width: 0%;
-            height: 100%;
-            box-shadow: 0 0 10px var(--primary);
-            transition: 0.4s;
-        }
+    /* Botão discreto de música */
+    .audio-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 5;
+      background: rgba(18, 27, 37, 0.82);
+      border: 1px solid rgba(228, 186, 122, 0.32);
+      color: var(--gold-bright);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
 
-        .log {
-            font-size: 11px;
-            color: #999;
-            font-family: monospace;
-            letter-spacing: 1px;
-        }
+    .audio-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(28, 41, 56, 0.92);
+    }
 
-        /* BOTÃO DE DOWNLOAD VERMELHO */
-        .btn-final {
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            padding: 20px;
-            border-radius: 12px;
-            width: 100%;
-            font-weight: 900;
-            cursor: pointer;
-            display: none;
-            font-size: 18px;
-            margin-top: 10px;
-            box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
-            text-transform: uppercase;
-            animation: glow 1.5s infinite alternate;
-        }
+    .wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 490px;
+    }
 
-        @keyframes glow {
-            from { box-shadow: 0 0 20px rgba(255, 0, 0, 0.4); }
-            to { box-shadow: 0 0 40px rgba(255, 0, 0, 0.8); }
-        }
-    </style>
+    .step-card {
+      background: linear-gradient(155deg, rgba(25, 36, 49, 0.93), rgba(14, 21, 30, 0.96));
+      border: 1px solid rgba(228, 186, 122, 0.26);
+      border-radius: 24px;
+      padding: 42px 28px;
+      text-align: center;
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(10px);
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .hidden { display: none !important; }
+
+    .step-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .step-card h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.15rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #fff8ed;
+    }
+
+    .step-card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f3d49c, #c58d3d);
+      color: #191209;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 26px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(228, 186, 122, 0.28);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .seal-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .seal {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 239, 204, 0.65);
+      background: radial-gradient(circle at 30% 28%, #fae0aa, #b87f31 72%, #7d4f16);
+      color: #1d1308;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.35rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 14px 36px rgba(228, 186, 122, 0.35);
+      transition: transform 0.22s ease;
+      user-select: none;
+    }
+
+    .seal.holding { transform: scale(1.09); }
+
+    .progress-track {
+      width: 190px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #e4ba7a, #fff0c4);
+      transition: width 0.06s linear;
+    }
+
+    .ribbon-btn {
+      width: 104px;
+      height: 104px;
+      border-radius: 26px;
+      border: 1px solid rgba(248, 223, 169, 0.5);
+      background: linear-gradient(145deg, rgba(157, 45, 67, 0.9), rgba(92, 24, 38, 0.95));
+      color: #fff5df;
+      font-size: 2.2rem;
+      cursor: pointer;
+      box-shadow: 0 16px 38px rgba(141, 42, 61, 0.45);
+      transition: transform 0.25s ease;
+    }
+
+    .ribbon-btn:hover { transform: scale(1.06) rotate(-3deg); }
+
+    /* Carta */
+    .letter {
+      --mx: 50%;
+      --my: 20%;
+      position: relative;
+      background:
+        radial-gradient(360px circle at var(--mx) var(--my), rgba(248, 223, 169, 0.12), transparent 65%),
+        linear-gradient(160deg, rgba(24, 35, 48, 0.94), rgba(14, 21, 29, 0.97));
+      border: 1px solid rgba(228, 186, 122, 0.28);
+      border-radius: 26px;
+      padding: 40px 28px 34px;
+      box-shadow: 0 32px 85px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
+      animation: fadeUp 0.65s ease both;
+    }
+
+    .date {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.75rem;
+      line-height: 1.05;
+      color: #fffaf0;
+      margin-bottom: 24px;
+    }
+
+    .body p {
+      font-size: 0.98rem;
+      line-height: 1.85;
+      color: #e6e0d5;
+      font-weight: 300;
+      margin-bottom: 16px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .letter.revealed .body p {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter.revealed .body p:nth-child(2) { transition-delay: 0.16s; }
+    .letter.revealed .body p:nth-child(3) { transition-delay: 0.32s; }
+    .letter.revealed .body p:nth-child(4) { transition-delay: 0.48s; }
+
+    .hug-area {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hug-msg {
+      min-height: 22px;
+      font-size: 0.9rem;
+      color: var(--gold-bright);
+      text-align: center;
+    }
+
+    .footer {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(228, 186, 122, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .footer strong {
+      color: var(--gold-bright);
+      font-weight: 500;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
 </head>
-    
-<body oncontextmenu="return false;" onkeydown="if(event.keyCode==123) return false;">
+<body>
+  <div class="lights-bar" id="lightsBar" aria-hidden="true"></div>
+  <button class="audio-btn" id="audioBtn" type="button" onclick="toggleAudio()">Som: desligado</button>
+  <canvas id="fx"></canvas>
 
-    <div class="aura"></div>
+  <div class="wrap">
+    <!-- Etapa 1: Luzinhas + Música -->
+    <section class="step-card" id="step1">
+      <div class="step-tag">Passo 1 de 3</div>
+      <h2>Antes de abrir...</h2>
+      <p>Acende as luzinhas do topo pra entrar no clima e ligar a caixinha de música.</p>
+      <button class="btn-gold" type="button" onclick="turnOnLights()">Acender as luzinhas</button>
+    </section>
 
-    <div class="container">
-        <h1>ROBINGOLART</h1>
-        <p>Verification Protocol v6.08</p>
-
-        <button id="s1" class="btn-step" onclick="handle(1, 'https://www.youtube.com/@Robingolart?sub_confirmation=1')">
-            01. INSCREVER-SE <span>▶</span>
-        </button>
-
-        <button id="s2" class="btn-step" onclick="handle(2, 'https://youtu.be/Yrkjy16b6ok')" disabled>
-            02. COMENTAR <span>💬</span>
-        </button>
-
-        <div class="status-area" id="loader">
-            <div class="log" id="log">Iniciando bypass de segurança...</div>
-            <div class="bar-container">
-                <div class="bar-fill" id="progress"></div>
-            </div>
+    <!-- Etapa 2: Selo dourado -->
+    <section class="step-card hidden" id="step2">
+      <div class="step-tag">Passo 2 de 3</div>
+      <h2>Quebre o selo</h2>
+      <p>Segure ou toque no selo <strong>A</strong> até completar para destravar a carta.</p>
+      <div class="seal-wrap">
+        <button
+          class="seal"
+          id="sealBtn"
+          type="button"
+          onpointerdown="startSealHold()"
+          onpointerup="stopSealHold()"
+          onpointerleave="stopSealHold()"
+          onpointercancel="stopSealHold()"
+        >A</button>
+        <div class="progress-track">
+          <div class="progress-fill" id="sealProgress"></div>
         </div>
+      </div>
+    </section>
 
-        <button id="final" class="btn-final" onclick="finish()">BAIXAR DELTA EXECUTOR</button>
-    </div>
+    <!-- Etapa 3: Estrela / Fita -->
+    <section class="step-card hidden" id="step3">
+      <div class="step-tag">Passo 3 de 3</div>
+      <h2>Quase lá</h2>
+      <p>Toque na estrela dourada para revelar a carta completa.</p>
+      <button class="ribbon-btn" type="button" onclick="revealLetter()">✦</button>
+    </section>
 
-    <script>
-        // CONFIGURAÇÃO DOS LINKS
-        const _DEST = "https://trianglerockers.com/1891508";
+    <!-- Carta final -->
+    <article class="letter" id="letter" onpointermove="updateSpotlight(event)">
+      <div class="date">25 de dezembro</div>
+      <h1>Feliz Natal, Alexa</h1>
 
-        let st1 = false; let st2 = false;
+      <div class="body">
+        <p>Sei que a gente se conheceu há pouco tempo, mas oiiii — usando um pouco do meu conhecimento pra te desejar um ótimo Natal pra você e pra sua família. Que Deus abençoe muito vocês!</p>
+        <p>Um dos maiores presentes que eu poderia ganhar foi ter conhecido você. Você é uma pessoa muito incrível e maravilhosa, muito difícil de encontrar alguém igual.</p>
+        <p>Eu gosto demais do seu jeito, de como você é e de como você deixa meus dias mais felizes só de conversar com você.</p>
+        <p>Que você nunca perca esse seu brilho e continue sendo sempre essa pessoa especial como você é. Você merece muito mais do que só uma simples carta, mas pode ter certeza que eu fiz com muito amor e carinho.</p>
+      </div>
 
-        function handle(n, u) {
-            window.open(u, '_blank');
-            if(n === 1) {
-                st1 = true;
-                const b = document.getElementById('s1');
-                b.classList.add('done'); b.innerHTML = "01. INSCRITO ✓";
-                document.getElementById('s2').disabled = false;
-            } else {
-                st2 = true;
-                const b = document.getElementById('s2');
-                b.classList.add('done'); b.innerHTML = "02. COMENTADO ✓";
-                if(st1 && st2) startSecurity();
-            }
+      <div class="hug-area">
+        <button class="btn-gold" type="button" onclick="sendHug()">Receber um abraço</button>
+        <div class="hug-msg" id="hugMsg"></div>
+      </div>
+
+      <div class="footer">
+        <span>Para: <strong>Alexa</strong></span>
+        <span>De: <strong>Pedro Henrique</strong></span>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    // 1. Criar luzinhas no DOM
+    const bulbColors = ['#ffd98e', '#ff7b89', '#8ce0c3', '#ffe8b3', '#f5a97f'];
+    const lightsBar = document.getElementById('lightsBar');
+    const bulbCount = Math.max(10, Math.floor(window.innerWidth / 52));
+    const bulbs = [];
+
+    for (let i = 0; i < bulbCount; i++) {
+      const b = document.createElement('span');
+      b.className = 'bulb';
+      b.style.setProperty('--bulb-color', bulbColors[i % bulbColors.length]);
+      b.style.animationDelay = `${(i % 6) * 0.25}s`;
+      lightsBar.appendChild(b);
+      bulbs.push(b);
+    }
+
+    // 2. Música suave (Web Audio API)
+    let audioCtx = null;
+    let musicTimer = null;
+    let musicOn = false;
+    const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99];
+    let noteIdx = 0;
+
+    function playChime(freq) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.035, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.2);
+    }
+
+    function startMusic() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (musicTimer) clearInterval(musicTimer);
+      musicOn = true;
+      document.getElementById('audioBtn').textContent = 'Som: ligado';
+      playChime(notes[noteIdx % notes.length]);
+      noteIdx++;
+      musicTimer = setInterval(() => {
+        playChime(notes[noteIdx % notes.length]);
+        noteIdx++;
+      }, 780);
+    }
+
+    function stopMusic() {
+      musicOn = false;
+      document.getElementById('audioBtn').textContent = 'Som: desligado';
+      if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+    }
+
+    function toggleAudio() {
+      if (musicOn) stopMusic();
+      else startMusic();
+    }
+
+    // 3. Fluxo de abertura em 3 etapas
+    function turnOnLights() {
+      lightsBar.classList.add('on');
+      bulbs.forEach((b, i) => {
+        setTimeout(() => b.classList.add('lit'), i * 75);
+      });
+      startMusic();
+      setTimeout(() => {
+        document.getElementById('step1').classList.add('hidden');
+        document.getElementById('step2').classList.remove('hidden');
+      }, bulbs.length * 75 + 280);
+    }
+
+    let sealProgress = 0;
+    let sealInterval = null;
+    let sealBroken = false;
+
+    function startSealHold() {
+      if (sealBroken) return;
+      const btn = document.getElementById('sealBtn');
+      const bar = document.getElementById('sealProgress');
+      btn.classList.add('holding');
+      sealInterval = setInterval(() => {
+        sealProgress = Math.min(100, sealProgress + 5);
+        bar.style.width = sealProgress + '%';
+        if (sealProgress >= 100) {
+          sealBroken = true;
+          clearInterval(sealInterval);
+          spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 26);
+          setTimeout(() => {
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.remove('hidden');
+          }, 260);
         }
+      }, 45);
+    }
 
-        function startSecurity() {
-            document.getElementById('s1').style.display = 'none';
-            document.getElementById('s2').style.display = 'none';
-            document.getElementById('loader').style.display = 'block';
-            
-            let p = 0;
-            const log = document.getElementById('log');
-            const bar = document.getElementById('progress');
-            
-            const steps = [
-                "Buscando servidor seguro...",
-                "Injetando camadas de rede...",
-                "Verificando acesso Cuiabá/BR...",
-                "Link gerado com sucesso!"
-            ];
+    function stopSealHold() {
+      document.getElementById('sealBtn').classList.remove('holding');
+      clearInterval(sealInterval);
+      if (!sealBroken) {
+        sealProgress = 0;
+        document.getElementById('sealProgress').style.width = '0%';
+      }
+    }
 
-            const t = setInterval(() => {
-                p += 1;
-                bar.style.width = p + "%";
-                if(p == 20) log.innerText = steps[0];
-                if(p == 45) log.innerText = steps[1];
-                if(p == 70) log.innerText = steps[2];
-                if(p == 90) log.innerText = steps[3];
-                
-                if(p >= 100) {
-                    clearInterval(t);
-                    log.innerText = "ACESSO LIBERADO!";
-                    log.style.color = "#ff0000";
-                    document.getElementById('final').style.display = 'block';
-                }
-            }, 50);
+    function revealLetter() {
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 34);
+      document.getElementById('step3').classList.add('hidden');
+      const letter = document.getElementById('letter');
+      letter.classList.remove('hidden');
+      requestAnimationFrame(() => letter.classList.add('revealed'));
+    }
+
+    function updateSpotlight(e) {
+      const r = e.currentTarget.getBoundingClientRect();
+      e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }
+
+    function sendHug() {
+      const msg = document.getElementById('hugMsg');
+      msg.textContent = 'Abraço apertado enviado pra você, Alexa. Feliz Natal!';
+      spawnBurst(window.innerWidth / 2, window.innerHeight * 0.72, 42);
+    }
+
+    // 4. Neve + estrelas douradas no canvas
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+
+    const snow = Array.from({ length: 55 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 2.1 + 0.7,
+      v: Math.random() * 0.6 + 0.25,
+      d: Math.random() * 0.45 - 0.22
+    }));
+
+    const particles = [];
+
+    function spawnBurst(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+        const speed = Math.random() * 4.5 + 1.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          life: 1,
+          size: Math.random() * 3.5 + 2
+        });
+      }
+    }
+
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      spawnBurst(e.clientX, e.clientY, 8);
+    });
+
+    function loop() {
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = 'rgba(248, 241, 226, 0.42)';
+      for (const f of snow) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.v;
+        f.x += f.d;
+        if (f.y > h) { f.y = -6; f.x = Math.random() * w; }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.09;
+        p.life -= 0.022;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
         }
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = '#f8dfa9';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
-        function finish() { window.location.href = _DEST; }
-    </script>
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    });
+
+    loop();
+  </script>
 </body>
 </html>
+
