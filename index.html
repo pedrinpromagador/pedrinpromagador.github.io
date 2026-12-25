@@ -43,7 +43,6 @@
       z-index: 1;
     }
 
-    /* Luzinhas no topo */
     .lights-bar {
       position: fixed;
       top: 0;
@@ -107,7 +106,6 @@
       50% { transform: rotate(4deg); }
     }
 
-    /* Botão discreto de música */
     .audio-btn {
       position: fixed;
       top: 16px;
@@ -245,7 +243,6 @@
 
     .ribbon-btn:hover { transform: scale(1.06) rotate(-3deg); }
 
-    /* Carta */
     .letter {
       --mx: 50%;
       --my: 20%;
@@ -340,7 +337,6 @@
   <canvas id="fx"></canvas>
 
   <div class="wrap">
-    <!-- Etapa 1: Luzinhas + Música -->
     <section class="step-card" id="step1">
       <div class="step-tag">Passo 1 de 3</div>
       <h2>Antes de abrir...</h2>
@@ -348,7 +344,6 @@
       <button class="btn-gold" type="button" onclick="turnOnLights()">Acender as luzinhas</button>
     </section>
 
-    <!-- Etapa 2: Selo dourado -->
     <section class="step-card hidden" id="step2">
       <div class="step-tag">Passo 2 de 3</div>
       <h2>Quebre o selo</h2>
@@ -369,7 +364,6 @@
       </div>
     </section>
 
-    <!-- Etapa 3: Estrela / Fita -->
     <section class="step-card hidden" id="step3">
       <div class="step-tag">Passo 3 de 3</div>
       <h2>Quase lá</h2>
@@ -377,13 +371,12 @@
       <button class="ribbon-btn" type="button" onclick="revealLetter()">✦</button>
     </section>
 
-    <!-- Carta final -->
     <article class="letter" id="letter" onpointermove="updateSpotlight(event)">
       <div class="date">25 de dezembro</div>
       <h1>Feliz Natal, Alexa</h1>
 
       <div class="body">
-        <p>Sei que a gente se conheceu há pouco tempo, mas oiiii — usando um pouco do meu conhecimento pra te desejar um ótimo Natal pra você e pra sua família. Que Deus abençoe muito vocês!</p>
+        <p>Oiiii, usando um pouco do meu conhecimento pra te desejar um ótimo Natal pra você e pra sua família. Que Deus abençoe muito vocês!</p>
         <p>Um dos maiores presentes que eu poderia ganhar foi ter conhecido você. Você é uma pessoa muito incrível e maravilhosa, muito difícil de encontrar alguém igual.</p>
         <p>Eu gosto demais do seu jeito, de como você é e de como você deixa meus dias mais felizes só de conversar com você.</p>
         <p>Que você nunca perca esse seu brilho e continue sendo sempre essa pessoa especial como você é. Você merece muito mais do que só uma simples carta, mas pode ter certeza que eu fiz com muito amor e carinho.</p>
@@ -402,7 +395,6 @@
   </div>
 
   <script>
-    // 1. Criar luzinhas no DOM
     const bulbColors = ['#ffd98e', '#ff7b89', '#8ce0c3', '#ffe8b3', '#f5a97f'];
     const lightsBar = document.getElementById('lightsBar');
     const bulbCount = Math.max(10, Math.floor(window.innerWidth / 52));
@@ -417,7 +409,6 @@
       bulbs.push(b);
     }
 
-    // 2. Música suave (Web Audio API)
     let audioCtx = null;
     let musicTimer = null;
     let musicOn = false;
@@ -471,7 +462,6 @@
       else startMusic();
     }
 
-    // 3. Fluxo de abertura em 3 etapas
     function turnOnLights() {
       lightsBar.classList.add('on');
       bulbs.forEach((b, i) => {
@@ -537,7 +527,6 @@
       spawnBurst(window.innerWidth / 2, window.innerHeight * 0.72, 42);
     }
 
-    // 4. Neve + estrelas douradas no canvas
     const canvas = document.getElementById('fx');
     const ctx = canvas.getContext('2d');
     let w = (canvas.width = window.innerWidth);
@@ -616,4 +605,3 @@
   </script>
 </body>
 </html>
-
